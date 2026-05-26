@@ -49,13 +49,16 @@ CREATE TABLE SUC_KAYDI (
     CONSTRAINT fk_suc_mahkum FOREIGN KEY (mahkum_tc) REFERENCES MAHKUM(mahkum_tc) ON DELETE CASCADE
 );
 
--- 7. MEMUR_VARDIYA TABLOSU
+-- 7. MEMUR_VARDIYA TABLOSU (Geliştirildi)
 CREATE TABLE MEMUR_VARDIYA (
     sicil_no NUMBER,
     vardiya_gunu VARCHAR2(20),
     vardiya_tipi VARCHAR2(20),
-    CONSTRAINT pk_memur_vardiya PRIMARY KEY (sicil_no, vardiya_gunu, vardiya_tipi),
-    CONSTRAINT fk_vardiya_memur FOREIGN KEY (sicil_no) REFERENCES MEMUR(sicil_no) ON DELETE CASCADE
+    -- Değişiklik: Bir memur aynı gün sadece bir vardiyada olabilir kısıtı
+    CONSTRAINT pk_memur_vardiya PRIMARY KEY (sicil_no, vardiya_gunu), 
+    CONSTRAINT fk_vardiya_memur FOREIGN KEY (sicil_no) REFERENCES MEMUR(sicil_no) ON DELETE CASCADE,
+    -- Ekstra: Veri girişini standartlaştırma kısıtı
+    CONSTRAINT chk_vardiya_tipi CHECK (vardiya_tipi IN ('Gunduz', 'Gece', 'Aksam'))
 );
 
 -- 8. MEMUR_SORUMLULUK TABLOSU
