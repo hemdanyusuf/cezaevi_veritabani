@@ -1,27 +1,21 @@
-# Prison Database Management System
+# Cezaevi Yönetim Sistemi
 
-## 📌 Project Description
+ASP.NET Core MVC ve Entity Framework Core ile hazırlanmış cezaevi yönetim paneli.
 
-This project is a database system designed for managing a prison system using Oracle SQL.
+## Klasörler
 
-## 👥 Team Members
+- `CezaeviYonetimSistemi/`: MVC uygulaması, EF Core modelleri, controller'lar ve Razor view'lar.
+- `Database/`: SQL Server için veritabanı kurulum scriptleri.
 
-* Efe AY  
-* Muhammed Buğra Sayan
-* Bahadır Şimşek
-* Eylül Deniz
-* Alihan Kuzgun
+## Çalıştırma
 
-## ⚙️ Technologies
+1. SQL Server Management Studio'da `Database/01_Create_CezaeviDB.sql` scriptini çalıştır.
+2. .NET 8 SDK kurulu makinede:
 
-* Oracle SQL
+```powershell
+cd CezaeviYonetimSistemi
+dotnet restore
+dotnet run
+```
 
-## 📂 Structure
-
-* SQL scripts
-* ER Diagram
-* Documentation
-
-## 🚀 How to Run
-
-Run SQL scripts in Oracle SQL Developer in order.
+Uygulama `appsettings.json` içindeki `CezaeviDb` connection string'i ile SQL Server'a bağlanır.
