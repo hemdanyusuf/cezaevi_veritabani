@@ -27,7 +27,16 @@ DROP TABLE IF EXISTS dbo.KOGUS;
 DROP TABLE IF EXISTS dbo.ZIYARETCI;
 DROP TABLE IF EXISTS dbo.MEMUR;
 DROP TABLE IF EXISTS dbo.BLOK;
+DROP TABLE IF EXISTS dbo.KULLANICI;
 GO
+
+CREATE TABLE dbo.KULLANICI (
+    kullanici_id INT IDENTITY(1,1) NOT NULL CONSTRAINT pk_kullanici PRIMARY KEY,
+    kullanici_adi VARCHAR(50) NOT NULL,
+    sifre VARCHAR(100) NOT NULL,
+    kayit_tarihi DATETIME2 NOT NULL CONSTRAINT df_kullanici_kayit_tarihi DEFAULT (SYSDATETIME()),
+    CONSTRAINT uq_kullanici_adi UNIQUE (kullanici_adi)
+);
 
 CREATE TABLE dbo.BLOK (
     blok_no VARCHAR(10) NOT NULL CONSTRAINT pk_blok PRIMARY KEY,
@@ -123,6 +132,8 @@ CREATE TABLE dbo.ZIYARET (
 );
 GO
 BEGIN TRANSACTION;
+
+INSERT INTO KULLANICI (kullanici_adi, sifre) VALUES ('admin', '12345');
 
 -- ============================================================
 -- Veri yukleme: Blok ve kogus

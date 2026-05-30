@@ -30,7 +30,13 @@
         <div class="workspace">
             <header class="topbar">
                 <strong>SQL Server: CezaeviDB</strong>
-                <span>@DateTime.Now.ToString("dd MMMM yyyy")</span>
+                <div class="userbar">
+                    <span>@User.Identity?.Name</span>
+                    <span>@DateTime.Now.ToString("dd MMMM yyyy")</span>
+                    <form asp-controller="Account" asp-action="Cikis" method="post">
+                        <button type="submit" class="btn btn-small">Cikis</button>
+                    </form>
+                </div>
             </header>
             <main>
                 @RenderBody()

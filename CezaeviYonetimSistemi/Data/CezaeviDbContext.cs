@@ -19,9 +19,14 @@ public class CezaeviDbContext : DbContext
     public DbSet<Ziyaretci> Ziyaretciler => Set<Ziyaretci>();
     public DbSet<ZiyaretciTel> ZiyaretciTelefonlari => Set<ZiyaretciTel>();
     public DbSet<Ziyaret> Ziyaretler => Set<Ziyaret>();
+    public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Kullanici>()
+            .HasIndex(x => x.KullaniciAdi)
+            .IsUnique();
+
         modelBuilder.Entity<MemurVardiya>()
             .HasKey(x => new { x.SicilNo, x.VardiyaGunu });
 

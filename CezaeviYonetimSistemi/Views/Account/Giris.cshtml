@@ -1,0 +1,35 @@
+@model GirisViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Giris";
+}
+
+<main class="auth-shell">
+    <section class="auth-card">
+        <div class="auth-brand">
+            <strong>SENTINEL</strong>
+            <span>Cezaevi yonetim paneli</span>
+        </div>
+        <h1>Giris yap</h1>
+        <p>Devam etmek icin kullanici bilgilerinizi girin.</p>
+
+        <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <label asp-for="KullaniciAdi"></label>
+            <input asp-for="KullaniciAdi" autocomplete="username" autofocus />
+            <span asp-validation-for="KullaniciAdi" class="validation"></span>
+
+            <label asp-for="Sifre"></label>
+            <input asp-for="Sifre" autocomplete="current-password" />
+            <span asp-validation-for="Sifre" class="validation"></span>
+
+            <button class="btn" type="submit">Giris yap</button>
+        </form>
+
+        <div class="auth-switch">
+            Hesabiniz yok mu?
+            <a asp-action="Kayit">Kayit olun</a>
+        </div>
+    </section>
+</main>
