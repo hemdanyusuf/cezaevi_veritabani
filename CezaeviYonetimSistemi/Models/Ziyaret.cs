@@ -21,7 +21,7 @@ public class Ziyaret
     public string? YakinlikDerecesi { get; set; }
 
     [Column("durum")]
-    public string Durum { get; set; } = "Onaylandi";
+    public string Durum { get; set; } = ZiyaretDurumlari.Onaylandi;
 
     public Mahkum? Mahkum { get; set; }
     public Ziyaretci? Ziyaretci { get; set; }

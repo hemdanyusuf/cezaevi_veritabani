@@ -1,6 +1,6 @@
-﻿@model DashboardViewModel
+@model DashboardViewModel
 @{
-    ViewData["Title"] = "Cezaevi YÃ¶netim Paneli";
+    ViewData["Title"] = "Cezaevi Yönetim Paneli";
     var doluluk = Model.ToplamKapasite == 0 ? 0 : (int)Math.Round(Model.DoluYatak * 100.0 / Model.ToplamKapasite);
     var suclarByMahkum = Model.SucKayitlari.GroupBy(x => x.MahkumTc ?? "").ToDictionary(x => x.Key, x => x.ToList());
     var telefonByZiyaretci = Model.ZiyaretciTelefonlari.GroupBy(x => x.ZiyaretciTc).ToDictionary(x => x.Key, x => x.Select(t => t.TelNo).ToList());
@@ -22,37 +22,42 @@
     {
         if (!cikis.HasValue) return "Aktif";
         var diff = (cikis.Value.Date - DateTime.Today).TotalDays;
-        return diff < 0 ? "Tahliye sÃ¼resi geÃ§miÅŸ" : diff <= 30 ? "30 gÃ¼n iÃ§inde" : "Aktif";
+        return diff < 0 ? "Tahliye süresi geçmiş" : diff <= 30 ? "30 gün içinde" : "Aktif";
     }
+}
+
+@if (TempData["Bildirim"] is string bildirim)
+{
+    <div class="flash-message" role="status">@bildirim</div>
 }
 
 <section id="panel" class="section">
     <div class="title-row">
         <div>
             <h1>Operasyon Paneli</h1>
-            <p class="subtitle">Veriler SQL Server Ã¼zerindeki CezaeviDB veritabanÄ±ndan EF Core ile okunuyor.</p>
+            <p class="subtitle">Veriler SQL Server üzerindeki CezaeviDB veritabanından EF Core ile okunuyor.</p>
         </div>
         <span class="pill teal">Stored procedure yok</span>
     </div>
 
     <div class="grid metrics">
-        <article class="card metric"><label>Mahkum</label><strong>@Model.Mahkumlar.Count</strong><span>@Model.DoluYatak/@Model.ToplamKapasite yatak kullanÄ±lÄ±yor</span></article>
-        <article class="card metric"><label>Doluluk</label><strong>%@doluluk</strong><span>@Model.Koguslar.Count koÄŸuÅŸ, @Model.Bloklar.Count blok</span></article>
-        <article class="card metric"><label>SuÃ§ DosyasÄ±</label><strong>@Model.SucKayitlari.Count</strong><span>Ã‡oklu dosyalar dahil</span></article>
-        <article class="card metric"><label>Bekleyen Ziyaret</label><strong>@Model.BekleyenZiyaret</strong><span>@Model.Ziyaretler.Count toplam gÃ¶rÃ¼ÅŸme</span></article>
+        <article class="card metric"><label>Mahkum</label><strong>@Model.Mahkumlar.Count</strong><span>@Model.DoluYatak/@Model.ToplamKapasite yatak kullanılıyor</span></article>
+        <article class="card metric"><label>Doluluk</label><strong>%@doluluk</strong><span>@Model.Koguslar.Count koğuş, @Model.Bloklar.Count blok</span></article>
+        <article class="card metric"><label>Suç Dosyası</label><strong>@Model.SucKayitlari.Count</strong><span>Çoklu dosyalar dahil</span></article>
+        <article class="card metric"><label>Bekleyen Ziyaret</label><strong>@Model.BekleyenZiyaret</strong><span>@Model.Ziyaretler.Count toplam görüşme</span></article>
         <article class="card metric"><label>Personel</label><strong>@Model.Memurlar.Count</strong><span>@Model.BlokSorumlusuSayisi blok sorumlusu</span></article>
     </div>
 
     <div class="grid two" style="margin-top:16px">
         <div class="card table-card">
-            <div class="table-head"><h2>BugÃ¼nkÃ¼ Ã–ncelikler</h2><span class="pill amber">CanlÄ± Ã–zet</span></div>
+            <div class="table-head"><h2>Bugünkü Öncelikler</h2><span class="pill amber">Canlı Özet</span></div>
             <table>
                 <thead><tr><th>Konu</th><th>Kaynak</th><th>Durum</th></tr></thead>
                 <tbody>
-                    <tr><td><strong>Tahliye kontrolÃ¼</strong><small>MAHKUM tablosu</small></td><td>MAHKUM</td><td><span class="pill amber">@Model.TahliyeGecmis geÃ§miÅŸ kayÄ±t</span></td></tr>
-                    <tr><td><strong>Ã‡oklu suÃ§ dosyasÄ±</strong><small>SUC_KAYDI iliÅŸkisi</small></td><td>SUC_KAYDI</td><td><span class="pill violet">@suclarByMahkum.Count(x => x.Value.Count > 1) mahkum</span></td></tr>
-                    <tr><td><strong>Ã‡oklu telefon</strong><small>ZIYARETCI_TEL iliÅŸkisi</small></td><td>ZIYARETCI_TEL</td><td><span class="pill teal">@telefonByZiyaretci.Count(x => x.Value.Count > 1) ziyaretÃ§i</span></td></tr>
-                    <tr><td><strong>Toplam satÄ±r</strong><small>TÃ¼m tablolar</small></td><td>EF Core</td><td><span class="pill green">@Model.ToplamSatir kayÄ±t</span></td></tr>
+                    <tr><td><strong>Tahliye kontrolü</strong><small>MAHKUM tablosu</small></td><td>MAHKUM</td><td><span class="pill amber">@Model.TahliyeGecmis geçmiş kayıt</span></td></tr>
+                    <tr><td><strong>Çoklu suç dosyası</strong><small>SUC_KAYDI ilişkisi</small></td><td>SUC_KAYDI</td><td><span class="pill violet">@suclarByMahkum.Count(x => x.Value.Count > 1) mahkum</span></td></tr>
+                    <tr><td><strong>Çoklu telefon</strong><small>ZIYARETCI_TEL ilişkisi</small></td><td>ZIYARETCI_TEL</td><td><span class="pill teal">@telefonByZiyaretci.Count(x => x.Value.Count > 1) ziyaretçi</span></td></tr>
+                    <tr><td><strong>Toplam satır</strong><small>Tüm tablolar</small></td><td>EF Core</td><td><span class="pill green">@Model.ToplamSatir kayıt</span></td></tr>
                 </tbody>
             </table>
         </div>
@@ -70,7 +75,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>ZiyaretÃ§i</label>
+                    <label>Ziyaretçi</label>
                     <select name="ziyaretciTc" required>
                         @foreach (var ziyaretci in Model.Ziyaretciler)
                         {
@@ -79,7 +84,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>GÃ¶revli Memur</label>
+                    <label>Görevli Memur</label>
                     <select name="sicilNo" required>
                         @foreach (var memur in Model.Memurlar.Where(x => x.Unvan is "Gardiyan" or "Basgardiyan"))
                         {
@@ -87,8 +92,8 @@
                         }
                     </select>
                 </div>
-                <div class="field"><label>GÃ¶rÃ¼ÅŸ Tarihi</label><input type="date" name="gorusTarihi" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
-                <div class="field"><label>YakÄ±nlÄ±k</label><select name="yakinlikDerecesi"><option>Avukat</option><option>Kardes</option><option>Anne</option><option>Baba</option><option>Es</option><option>Arkadas</option><option>Kuzen</option></select></div>
+                <div class="field"><label>Görüş Tarihi</label><input type="date" name="gorusTarihi" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                <div class="field"><label>Yakınlık</label><select name="yakinlikDerecesi"><option>Avukat</option><option>Kardes</option><option>Anne</option><option>Baba</option><option>Es</option><option>Arkadas</option><option>Kuzen</option></select></div>
                 <button class="btn teal" type="submit">Ziyaret Kaydet</button>
             </form>
         </div>
@@ -96,7 +101,7 @@
 </section>
 
 <section id="mahkumlar" class="section">
-    <div class="title-row"><div><h1>Mahkum KayÄ±tlarÄ±</h1><p class="subtitle">MAHKUM kayÄ±tlarÄ± koÄŸuÅŸ ve suÃ§ dosyalarÄ±yla birlikte listelenir.</p></div></div>
+    <div class="title-row"><div><h1>Mahkum Kayıtları</h1><p class="subtitle">MAHKUM kayıtları koğuş ve suç dosyalarıyla birlikte listelenir.</p></div></div>
     <div class="card panel" style="margin-bottom:16px">
         <h2>Yeni Mahkum</h2>
         <form asp-controller="Mahkum" asp-action="Create" method="post" class="form-grid">
@@ -104,27 +109,27 @@
             <div class="field"><label>TC</label><input name="mahkumTc" maxlength="11" required /></div>
             <div class="field"><label>Ad</label><input name="mahkumAd" required /></div>
             <div class="field"><label>Soyad</label><input name="mahkumSoyad" required /></div>
-            <div class="field"><label>DoÄŸum</label><input type="date" name="dogumTarihi" /></div>
-            <div class="field"><label>KoÄŸuÅŸ</label><select name="kogusNo">@foreach (var k in Model.Koguslar) { <option value="@k.KogusNo">@k.KogusNo - Blok @k.BlokNo</option> }</select></div>
-            <div class="field"><label>Ã‡Ä±kÄ±ÅŸ</label><input type="date" name="cikisTarihi" /></div>
-            <div class="field"><label>SuÃ§</label><input name="sucTuru" required /></div>
-            <div class="field"><label>Ceza SÃ¼resi</label><input type="number" name="cezaSuresi" min="1" required /></div>
+            <div class="field"><label>Doğum</label><input type="date" name="dogumTarihi" /></div>
+            <div class="field"><label>Koğuş</label><select name="kogusNo">@foreach (var k in Model.Koguslar) { <option value="@k.KogusNo">@k.KogusNo - Blok @k.BlokNo</option> }</select></div>
+            <div class="field"><label>Çıkış</label><input type="date" name="cikisTarihi" /></div>
+            <div class="field"><label>Suç</label><input name="sucTuru" required /></div>
+            <div class="field"><label>Ceza Süresi</label><input type="number" name="cezaSuresi" min="1" required /></div>
             <button class="btn" type="submit">Kaydet</button>
         </form>
     </div>
     <div class="card table-card">
-        <div class="table-head"><h2>Aktif Mahkumlar</h2><span class="pill teal">@Model.Mahkumlar.Count kayÄ±t</span></div>
+        <div class="table-head"><h2>Aktif Mahkumlar</h2><span class="pill teal">@Model.Mahkumlar.Count kayıt</span></div>
         <table>
-            <thead><tr><th>Mahkum</th><th>TC</th><th>KoÄŸuÅŸ</th><th>SuÃ§ Ã–zeti</th><th>GiriÅŸ</th><th>Ã‡Ä±kÄ±ÅŸ</th><th>Durum</th></tr></thead>
+            <thead><tr><th>Mahkum</th><th>TC</th><th>Koğuş</th><th>Suç Özeti</th><th>Giriş</th><th>Çıkış</th><th>Durum</th></tr></thead>
             <tbody>
                 @foreach (var mahkum in Model.Mahkumlar.Take(100))
                 {
                     var suclar = suclarByMahkum.GetValueOrDefault(mahkum.MahkumTc, new List<SucKaydi>());
                     <tr>
-                        <td><strong>@FullName(mahkum.MahkumAd, mahkum.MahkumSoyad)</strong><small>DoÄŸum: @DateText(mahkum.DogumTarihi)</small></td>
+                        <td><strong>@FullName(mahkum.MahkumAd, mahkum.MahkumSoyad)</strong><small>Doğum: @DateText(mahkum.DogumTarihi)</small></td>
                         <td>@mahkum.MahkumTc</td>
                         <td><span class="pill teal">@mahkum.KogusNo</span><small>Blok @mahkum.Kogus?.BlokNo</small></td>
-                        <td>@(suclar.FirstOrDefault()?.SucTuru ?? "-")<small>@suclar.Count dosya, @suclar.Sum(x => x.CezaSuresi ?? 0) gÃ¼n</small></td>
+                        <td>@(suclar.FirstOrDefault()?.SucTuru ?? "-")<small>@suclar.Count dosya, @suclar.Sum(x => x.CezaSuresi ?? 0) gün</small></td>
                         <td>@DateText(mahkum.GirisTarihi)</td>
                         <td>@DateText(mahkum.CikisTarihi)</td>
                         <td><span class="pill @StatusClass(mahkum.CikisTarihi)">@StatusText(mahkum.CikisTarihi)</span></td>
@@ -136,7 +141,7 @@
 </section>
 
 <section id="bloklar" class="section">
-    <div class="title-row"><div><h1>Blok ve KoÄŸuÅŸ YÃ¶netimi</h1><p class="subtitle">BLOK ve KOGUS kapasitesi gerÃ§ek mahkum yerleÅŸimine gÃ¶re hesaplanÄ±r.</p></div></div>
+    <div class="title-row"><div><h1>Blok ve Koğuş Yönetimi</h1><p class="subtitle">BLOK ve KOGUS kapasitesi gerçek mahkum yerleşimine göre hesaplanır.</p></div></div>
     <div class="grid block-grid">
         @foreach (var blok in Model.Bloklar)
         {
@@ -145,34 +150,34 @@
             var oran = blok.BlokKapasite == 0 ? 0 : dolu * 100 / blok.BlokKapasite;
             <article class="card panel">
                 <h2>Blok @blok.BlokNo</h2>
-                <p class="subtitle">@blokKoguslari.Count koÄŸuÅŸ, @Model.MemurBloklari.Count(x => x.BlokNo == blok.BlokNo) atanmÄ±ÅŸ personel</p>
+                <p class="subtitle">@blokKoguslari.Count koğuş, @Model.MemurBloklari.Count(x => x.BlokNo == blok.BlokNo) atanmış personel</p>
                 <div style="margin:18px 0 10px"><strong>@dolu</strong> / @blok.BlokKapasite dolu</div>
                 <div class="progress"><span class="@(oran >= 90 ? "danger" : oran >= 75 ? "warn" : "")" style="width:@Math.Min(100, oran)%"></span></div>
             </article>
         }
     </div>
     <div class="card panel" style="margin-top:16px">
-        <h2>Yeni KoÄŸuÅŸ</h2>
+        <h2>Yeni Koğuş</h2>
         <form asp-controller="Kogus" asp-action="Create" method="post" class="form-grid">
             @Html.AntiForgeryToken()
-            <div class="field"><label>KoÄŸuÅŸ No</label><input name="kogusNo" required /></div>
+            <div class="field"><label>Koğuş No</label><input name="kogusNo" required /></div>
             <div class="field"><label>Kapasite</label><input type="number" name="kogusKapasite" min="1" required /></div>
-            <div class="field"><label>GÃ¶rÃ¼ÅŸ GÃ¼nÃ¼</label><select name="gorusGunu"><option>Pazartesi</option><option>Sali</option><option>Carsamba</option><option>Persembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option></select></div>
+            <div class="field"><label>Görüş Günü</label><select name="gorusGunu"><option>Pazartesi</option><option>Sali</option><option>Carsamba</option><option>Persembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option></select></div>
             <div class="field"><label>Blok</label><select name="blokNo">@foreach (var b in Model.Bloklar) { <option value="@b.BlokNo">@b.BlokNo</option> }</select></div>
-            <button class="btn" type="submit">KoÄŸuÅŸ Kaydet</button>
+            <button class="btn" type="submit">Koğuş Kaydet</button>
         </form>
     </div>
 </section>
 
 <section id="personel" class="section">
-    <div class="title-row"><div><h1>Personel ve Vardiya</h1><p class="subtitle">MEMUR, MEMUR_BLOK ve MEMUR_VARDIYA tablolarÄ± EF iliÅŸkileriyle listelenir.</p></div></div>
+    <div class="title-row"><div><h1>Personel ve Vardiya</h1><p class="subtitle">MEMUR, MEMUR_BLOK ve MEMUR_VARDIYA tabloları EF ilişkileriyle listelenir.</p></div></div>
     <div class="card panel" style="margin-bottom:16px">
         <h2>Yeni Memur</h2>
         <form asp-controller="Memur" asp-action="Create" method="post" class="form-grid">
             @Html.AntiForgeryToken()
             <div class="field"><label>Ad</label><input name="memurAd" required /></div>
             <div class="field"><label>Soyad</label><input name="memurSoyad" required /></div>
-            <div class="field"><label>Ãœnvan</label><select name="unvan"><option>Gardiyan</option><option>Basgardiyan</option><option>Katip</option><option>Asci</option><option>Temizlikci</option></select></div>
+            <div class="field"><label>Ünvan</label><select name="unvan"><option>Gardiyan</option><option>Basgardiyan</option><option>Katip</option><option>Asci</option><option>Temizlikci</option></select></div>
             <div class="field"><label>Blok</label><select name="blokNo">@foreach (var b in Model.Bloklar) { <option value="@b.BlokNo">@b.BlokNo</option> }</select></div>
             <button class="btn teal" type="submit">Memur Kaydet</button>
         </form>
@@ -180,7 +185,7 @@
     <div class="card table-card">
         <div class="table-head"><h2>Personel Listesi</h2><span class="pill teal">@Model.Memurlar.Count personel</span></div>
         <table>
-            <thead><tr><th>Memur</th><th>Sicil</th><th>Ãœnvan</th><th>Blok</th><th>Vardiya</th><th>Ziyaret GÃ¶revi</th></tr></thead>
+            <thead><tr><th>Memur</th><th>Sicil</th><th>Ünvan</th><th>Blok</th><th>Vardiya</th><th>Ziyaret Görevi</th></tr></thead>
             <tbody>
                 @foreach (var memur in Model.Memurlar)
                 {
@@ -191,7 +196,7 @@
                         <td>@memur.SicilNo</td>
                         <td><span class="pill violet">@memur.Unvan</span></td>
                         <td>@(bloklar.Count == 0 ? "-" : string.Join(", ", bloklar))</td>
-                        <td>@vardiyalar.Count gÃ¼n<small>@string.Join(", ", vardiyalar.Take(3).Select(x => $"{x.VardiyaGunu} {x.VardiyaTipi}"))</small></td>
+                        <td>@vardiyalar.Count gün<small>@string.Join(", ", vardiyalar.Take(3).Select(x => $"{x.VardiyaGunu} {x.VardiyaTipi}"))</small></td>
                         <td><span class="pill teal">@ziyaretByMemur.GetValueOrDefault(memur.SicilNo, 0) ziyaret</span></td>
                     </tr>
                 }
@@ -201,28 +206,28 @@
 </section>
 
 <section id="ziyaretciler" class="section">
-    <div class="title-row"><div><h1>ZiyaretÃ§iler</h1><p class="subtitle">ZIYARETCI ve ZIYARETCI_TEL kayÄ±tlarÄ±.</p></div></div>
+    <div class="title-row"><div><h1>Ziyaretçiler</h1><p class="subtitle">ZIYARETCI ve ZIYARETCI_TEL kayıtları.</p></div></div>
     <div class="card panel" style="margin-bottom:16px">
-        <h2>Yeni ZiyaretÃ§i</h2>
+        <h2>Yeni Ziyaretçi</h2>
         <form asp-controller="Ziyaretci" asp-action="Create" method="post" class="form-grid">
             @Html.AntiForgeryToken()
             <div class="field"><label>TC</label><input name="ziyaretciTc" maxlength="11" required /></div>
             <div class="field"><label>Ad</label><input name="ad" required /></div>
             <div class="field"><label>Soyad</label><input name="soyad" required /></div>
             <div class="field"><label>Telefon</label><input name="telNo" required /></div>
-            <button class="btn" type="submit">ZiyaretÃ§i Kaydet</button>
+            <button class="btn" type="submit">Ziyaretçi Kaydet</button>
         </form>
     </div>
     <div class="card table-card">
-        <div class="table-head"><h2>ZiyaretÃ§i Listesi</h2><span class="pill teal">@Model.Ziyaretciler.Count kayÄ±t</span></div>
+        <div class="table-head"><h2>Ziyaretçi Listesi</h2><span class="pill teal">@Model.Ziyaretciler.Count kayıt</span></div>
         <table>
-            <thead><tr><th>ZiyaretÃ§i</th><th>TC</th><th>Telefon</th><th>Ziyaret</th></tr></thead>
+            <thead><tr><th>Ziyaretçi</th><th>TC</th><th>Telefon</th><th>Ziyaret</th></tr></thead>
             <tbody>
                 @foreach (var ziyaretci in Model.Ziyaretciler)
                 {
                     var telefonlar = telefonByZiyaretci.GetValueOrDefault(ziyaretci.ZiyaretciTc, new List<string>());
                     <tr>
-                        <td><strong>@FullName(ziyaretci.Ad, ziyaretci.Soyad)</strong><small>ZiyaretÃ§i kaydÄ±</small></td>
+                        <td><strong>@FullName(ziyaretci.Ad, ziyaretci.Soyad)</strong><small>Ziyaretçi kaydı</small></td>
                         <td>@ziyaretci.ZiyaretciTc</td>
                         <td>@string.Join(", ", telefonlar)</td>
                         <td><span class="pill teal">@Model.Ziyaretler.Count(x => x.ZiyaretciTc == ziyaretci.ZiyaretciTc) ziyaret</span></td>
@@ -234,11 +239,11 @@
 </section>
 
 <section id="ziyaretler" class="section">
-    <div class="title-row"><div><h1>Ziyaretler</h1><p class="subtitle">ZIYARET kayÄ±tlarÄ± mahkum, ziyaretÃ§i ve gÃ¶revli memurla birlikte gÃ¶sterilir.</p></div></div>
+    <div class="title-row"><div><h1>Ziyaretler</h1><p class="subtitle">ZIYARET kayıtları mahkum, ziyaretçi ve görevli memurla birlikte gösterilir.</p></div></div>
     <div class="card table-card">
-        <div class="table-head"><h2>Ziyaret Listesi</h2><span class="pill teal">@Model.Ziyaretler.Count kayÄ±t</span></div>
+        <div class="table-head"><h2>Ziyaret Listesi</h2><span class="pill teal">@Model.Ziyaretler.Count kayıt</span></div>
         <table>
-            <thead><tr><th>ZiyaretÃ§i</th><th>Mahkum</th><th>Memur</th><th>Tarih</th><th>YakÄ±nlÄ±k</th><th>Durum</th></tr></thead>
+            <thead><tr><th>Ziyaretçi</th><th>Mahkum</th><th>Memur</th><th>Tarih</th><th>Yakınlık</th><th>Durum</th><th>İşlem</th></tr></thead>
             <tbody>
                 @foreach (var ziyaret in Model.Ziyaretler)
                 {
@@ -248,7 +253,34 @@
                         <td>@FullName(ziyaret.Memur?.MemurAd, ziyaret.Memur?.MemurSoyad)<small>@ziyaret.SicilNo</small></td>
                         <td>@DateText(ziyaret.GorusTarihi)</td>
                         <td>@ziyaret.YakinlikDerecesi</td>
-                        <td><span class="pill @(ziyaret.Durum == "Beklemede" ? "amber" : ziyaret.Durum == "Reddedildi" ? "red" : "green")">@ziyaret.Durum</span></td>
+                        <td><span class="pill @(ziyaret.Durum == ZiyaretDurumlari.Beklemede ? "amber" : ziyaret.Durum == ZiyaretDurumlari.Reddedildi ? "red" : "green")">@ziyaret.Durum</span></td>
+                        <td>
+                            @if (ziyaret.Durum == ZiyaretDurumlari.Beklemede)
+                            {
+                                <div class="action-group">
+                                    <form asp-controller="Ziyaret" asp-action="DurumGuncelle" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="mahkumTc" value="@ziyaret.MahkumTc" />
+                                        <input type="hidden" name="ziyaretciTc" value="@ziyaret.ZiyaretciTc" />
+                                        <input type="hidden" name="gorusTarihi" value="@ziyaret.GorusTarihi.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="durum" value="@ZiyaretDurumlari.Onaylandi" />
+                                        <button class="btn btn-small success" type="submit">Onayla</button>
+                                    </form>
+                                    <form asp-controller="Ziyaret" asp-action="DurumGuncelle" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="mahkumTc" value="@ziyaret.MahkumTc" />
+                                        <input type="hidden" name="ziyaretciTc" value="@ziyaret.ZiyaretciTc" />
+                                        <input type="hidden" name="gorusTarihi" value="@ziyaret.GorusTarihi.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="durum" value="@ZiyaretDurumlari.Reddedildi" />
+                                        <button class="btn btn-small danger" type="submit">Reddet</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="muted">Tamamlandı</span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -257,11 +289,11 @@
 </section>
 
 <section id="suclar" class="section">
-    <div class="title-row"><div><h1>SuÃ§ DosyalarÄ±</h1><p class="subtitle">SUC_KAYDI tablosu MAHKUM ile iliÅŸkilidir.</p></div></div>
+    <div class="title-row"><div><h1>Suç Dosyaları</h1><p class="subtitle">SUC_KAYDI tablosu MAHKUM ile ilişkilidir.</p></div></div>
     <div class="card table-card">
         <div class="table-head"><h2>Dosya Listesi</h2><span class="pill violet">@Model.SucKayitlari.Count dosya</span></div>
         <table>
-            <thead><tr><th>Dosya</th><th>Mahkum</th><th>SuÃ§ TÃ¼rÃ¼</th><th>Ceza</th><th>Ã‡Ä±kÄ±ÅŸ</th></tr></thead>
+            <thead><tr><th>Dosya</th><th>Mahkum</th><th>Suç Türü</th><th>Ceza</th><th>Çıkış</th></tr></thead>
             <tbody>
                 @foreach (var suc in Model.SucKayitlari.Take(120))
                 {
@@ -269,7 +301,7 @@
                         <td><strong>@suc.DosyaNo</strong></td>
                         <td>@FullName(suc.Mahkum?.MahkumAd, suc.Mahkum?.MahkumSoyad)<small>@suc.MahkumTc</small></td>
                         <td>@suc.SucTuru</td>
-                        <td>@suc.CezaSuresi gÃ¼n</td>
+                        <td>@suc.CezaSuresi gün</td>
                         <td>@DateText(suc.Mahkum?.CikisTarihi)</td>
                     </tr>
                 }
