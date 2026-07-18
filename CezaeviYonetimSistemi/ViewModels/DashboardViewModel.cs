@@ -20,7 +20,7 @@ public class DashboardViewModel
     public int ToplamSatir => Bloklar.Count + Koguslar.Count + Mahkumlar.Count + SucKayitlari.Count +
                               Memurlar.Count + MemurVardiyalari.Count + MemurBloklari.Count +
                               Ziyaretciler.Count + ZiyaretciTelefonlari.Count + Ziyaretler.Count;
-    public int BekleyenZiyaret => Ziyaretler.Count(x => x.Durum == "Beklemede");
+    public int BekleyenZiyaret => Ziyaretler.Count(x => x.Durum == ZiyaretDurumlari.Beklemede);
     public int TahliyeGecmis => Mahkumlar.Count(x => x.CikisTarihi.HasValue && x.CikisTarihi.Value.Date < DateTime.Today);
     public int BlokSorumlusuSayisi => MemurBloklari.Select(x => x.SicilNo).Distinct().Count();
 }

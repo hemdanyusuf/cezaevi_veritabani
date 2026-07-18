@@ -4,20 +4,20 @@ namespace CezaeviYonetimSistemi.ViewModels;
 
 public class KayitViewModel
 {
-    [Required(ErrorMessage = "Kullanici adi zorunludur.")]
-    [StringLength(50, MinimumLength = 3, ErrorMessage = "Kullanici adi 3-50 karakter olmalidir.")]
-    [Display(Name = "Kullanici adi")]
+    [Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "Kullanıcı adı 3-50 karakter olmalıdır.")]
+    [Display(Name = "Kullanıcı adı")]
     public string KullaniciAdi { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Sifre zorunludur.")]
-    [StringLength(100, MinimumLength = 5, ErrorMessage = "Sifre en az 5 karakter olmalidir.")]
+    [Required(ErrorMessage = "Şifre zorunludur.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Şifre en az 8 karakter olmalıdır.")]
     [DataType(DataType.Password)]
-    [Display(Name = "Sifre")]
+    [Display(Name = "Şifre")]
     public string Sifre { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Sifre tekrari zorunludur.")]
+    [Required(ErrorMessage = "Şifre tekrarı zorunludur.")]
     [DataType(DataType.Password)]
-    [Compare(nameof(Sifre), ErrorMessage = "Sifreler eslesmiyor.")]
-    [Display(Name = "Sifre tekrar")]
+    [Compare(nameof(Sifre), ErrorMessage = "Şifreler eşleşmiyor.")]
+    [Display(Name = "Şifre tekrar")]
     public string SifreTekrar { get; set; } = string.Empty;
 }

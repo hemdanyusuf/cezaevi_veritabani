@@ -4,12 +4,12 @@ namespace CezaeviYonetimSistemi.ViewModels;
 
 public class GirisViewModel
 {
-    [Required(ErrorMessage = "Kullanici adi zorunludur.")]
-    [Display(Name = "Kullanici adi")]
+    [Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
+    [Display(Name = "Kullanıcı adı")]
     public string KullaniciAdi { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Sifre zorunludur.")]
+    [Required(ErrorMessage = "Şifre zorunludur.")]
     [DataType(DataType.Password)]
-    [Display(Name = "Sifre")]
+    [Display(Name = "Şifre")]
     public string Sifre { get; set; } = string.Empty;
 }

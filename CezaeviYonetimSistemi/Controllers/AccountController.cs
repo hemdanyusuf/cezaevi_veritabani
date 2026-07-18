@@ -5,6 +5,7 @@ using CezaeviYonetimSistemi.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,10 +14,12 @@ namespace CezaeviYonetimSistemi.Controllers;
 public class AccountController : Controller
 {
     private readonly CezaeviDbContext _context;
+    private readonly IPasswordHasher<Kullanici> _passwordHasher;
 
-    public AccountController(CezaeviDbContext context)
+    public AccountController(CezaeviDbContext context, IPasswordHasher<Kullanici> passwordHasher)
     {
         _context = context;
+        _passwordHasher = passwordHasher;
     }
 
     [HttpGet]
@@ -44,12 +47,14 @@ public class AccountController : Controller
             return View(model);
         }
 
+        var kullaniciAdi = model.KullaniciAdi.Trim();
         var kullanici = await _context.Kullanicilar
-            .FirstOrDefaultAsync(x => x.KullaniciAdi == model.KullaniciAdi && x.Sifre == model.Sifre);
+            .FirstOrDefaultAsync(x => x.KullaniciAdi == kullaniciAdi);
 
-        if (kullanici is null)
+        if (kullanici is null ||
+            _passwordHasher.VerifyHashedPassword(kullanici, kullanici.SifreHash, model.Sifre) == PasswordVerificationResult.Failed)
         {
-            ModelState.AddModelError(string.Empty, "Kullanici adi veya sifre hatali.");
+            ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
             return View(model);
         }
 
@@ -84,16 +89,16 @@ public class AccountController : Controller
 
         if (exists)
         {
-            ModelState.AddModelError(nameof(model.KullaniciAdi), "Bu kullanici adi zaten kayitli.");
+            ModelState.AddModelError(nameof(model.KullaniciAdi), "Bu kullanıcı adı zaten kayıtlı.");
             return View(model);
         }
 
         var kullanici = new Kullanici
         {
             KullaniciAdi = kullaniciAdi,
-            Sifre = model.Sifre,
             KayitTarihi = DateTime.Now
         };
+        kullanici.SifreHash = _passwordHasher.HashPassword(kullanici, model.Sifre);
 
         _context.Kullanicilar.Add(kullanici);
         await _context.SaveChangesAsync();

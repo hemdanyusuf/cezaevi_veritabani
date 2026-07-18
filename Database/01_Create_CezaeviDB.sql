@@ -33,7 +33,7 @@ GO
 CREATE TABLE dbo.KULLANICI (
     kullanici_id INT IDENTITY(1,1) NOT NULL CONSTRAINT pk_kullanici PRIMARY KEY,
     kullanici_adi VARCHAR(50) NOT NULL,
-    sifre VARCHAR(100) NOT NULL,
+    sifre VARCHAR(500) NOT NULL,
     kayit_tarihi DATETIME2 NOT NULL CONSTRAINT df_kullanici_kayit_tarihi DEFAULT (SYSDATETIME()),
     CONSTRAINT uq_kullanici_adi UNIQUE (kullanici_adi)
 );
@@ -122,6 +122,7 @@ CREATE TABLE dbo.ZIYARET (
     gorus_tarihi DATE NOT NULL CONSTRAINT df_ziyaret_gorus_tarihi DEFAULT (CAST(GETDATE() AS date)),
     yakinlik_derecesi VARCHAR(30) NULL,
     durum VARCHAR(20) NOT NULL CONSTRAINT df_ziyaret_durum DEFAULT ('Onaylandi'),
+    CONSTRAINT ck_ziyaret_durum CHECK (durum IN ('Beklemede', 'Onaylandi', 'Reddedildi')),
     CONSTRAINT pk_ziyaret PRIMARY KEY (mahkum_tc, ziyaretci_tc, gorus_tarihi),
     CONSTRAINT fk_z_mahkum FOREIGN KEY (mahkum_tc)
         REFERENCES dbo.MAHKUM(mahkum_tc) ON DELETE CASCADE,
@@ -132,8 +133,6 @@ CREATE TABLE dbo.ZIYARET (
 );
 GO
 BEGIN TRANSACTION;
-
-INSERT INTO KULLANICI (kullanici_adi, sifre) VALUES ('admin', '12345');
 
 -- ============================================================
 -- Veri yukleme: Blok ve kogus

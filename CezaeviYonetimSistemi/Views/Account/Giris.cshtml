@@ -1,17 +1,17 @@
 @model GirisViewModel
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Giris";
+    ViewData["Title"] = "Giriş";
 }
 
 <main class="auth-shell">
     <section class="auth-card">
         <div class="auth-brand">
             <strong>SENTINEL</strong>
-            <span>Cezaevi yonetim paneli</span>
+            <span>Cezaevi yönetim paneli</span>
         </div>
-        <h1>Giris yap</h1>
-        <p>Devam etmek icin kullanici bilgilerinizi girin.</p>
+        <h1>Giriş yap</h1>
+        <p>Devam etmek için kullanıcı bilgilerinizi girin.</p>
 
         <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="auth-form">
             <div asp-validation-summary="ModelOnly" class="validation"></div>
@@ -24,12 +24,12 @@
             <input asp-for="Sifre" autocomplete="current-password" />
             <span asp-validation-for="Sifre" class="validation"></span>
 
-            <button class="btn" type="submit">Giris yap</button>
+            <button class="btn" type="submit">Giriş yap</button>
         </form>
 
         <div class="auth-switch">
-            Hesabiniz yok mu?
-            <a asp-action="Kayit">Kayit olun</a>
+            Hesabınız yok mu?
+            <a asp-action="Kayit">Kayıt olun</a>
         </div>
     </section>
 </main>

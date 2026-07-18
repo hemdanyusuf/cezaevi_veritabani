@@ -15,8 +15,8 @@ public class Kullanici
     public string KullaniciAdi { get; set; } = string.Empty;
 
     [Column("sifre")]
-    [StringLength(100)]
-    public string Sifre { get; set; } = string.Empty;
+    [StringLength(500)]
+    public string SifreHash { get; set; } = string.Empty;
 
     [Column("kayit_tarihi")]
     public DateTime KayitTarihi { get; set; } = DateTime.Now;

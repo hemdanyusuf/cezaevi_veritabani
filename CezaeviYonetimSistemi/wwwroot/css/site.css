@@ -155,7 +155,20 @@ tr:hover td { background: #f8fafc; }
 .field input, .field select { min-height: 40px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 0 12px; outline: none; }
 .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); border: 1px solid var(--blue); background: var(--blue); color: #fff; font-weight: 800; padding: 0 13px; }
 .btn.teal { border-color: var(--teal); background: var(--teal); }
+.btn.success { border-color: var(--green); background: var(--green); }
+.btn.danger { border-color: var(--red); background: var(--red); }
 .btn-small { min-height: 32px; padding: 0 10px; }
+.action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.muted { color: var(--muted); font-size: 12px; }
+.flash-message {
+  margin: 16px 22px 0;
+  border: 1px solid #a7f3d0;
+  border-radius: var(--radius);
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 800;
+  padding: 12px 14px;
+}
 
 .auth-body {
   min-height: 100vh;
