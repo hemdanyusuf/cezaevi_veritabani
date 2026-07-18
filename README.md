@@ -8,6 +8,12 @@ ASP.NET Core MVC, Entity Framework Core ve SQL Server ile geliştirilmiş cezaev
 
 > **English summary:** A prison operations dashboard built with ASP.NET Core MVC, EF Core and SQL Server. It demonstrates relational data modelling, cookie authentication, secure password hashing and a visit approval workflow.
 
+## Ekran görüntüleri
+
+| Güvenli giriş | Yeni kullanıcı kaydı |
+| --- | --- |
+| ![SENTINEL giriş ekranı](docs/screenshots/login.png) | ![SENTINEL kayıt ekranı](docs/screenshots/register.png) |
+
 ## Öne çıkan özellikler
 
 - Blok ve koğuş kapasite takibi
